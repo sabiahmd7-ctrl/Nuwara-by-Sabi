@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="StudyFlow — your calm, organised student workspace.">
+  <title>StudyFlow — Your student workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="StudyFlow — Your student workspace">
+  <meta property="og:description" content="Plan your studies, organise homework, create notes and stay focused with StudyFlow.">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="StudyFlow home">
+        <span class="brand-mark">S</span><span>study<span class="brand-light">flow</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-page="tasks"><span>✓</span> My tasks <i id="taskNavCount">0</i></button>
+        <button class="nav-item" data-page="planner"><span>▦</span> Study planner</button>
+        <button class="nav-item" data-page="notes"><span>▤</span> My notes</button>
+        <button class="nav-item" data-page="focus"><span>◷</span> Focus room</button>
+      </nav>
+      <div class="side-label tools-label">YOUR SPACE</div>
+      <div class="sidebar-tip">
+        <div class="tip-icon">✦</div>
+        <strong>Small steps add up.</strong>
+        <p>Show up today. Your future self will thank you.</p>
+      </div>
+      <div class="sidebar-bottom"><span class="online-dot"></span> Your workspace is saved on this device</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="top-actions"><span class="date-chip" id="todayDate"></span><div class="avatar">S</div></div>
+      </header>
+
+      <section class="page active-page" id="page-dashboard">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR PERSONAL STUDY SPACE</div><h1>Make today <span>count.</span></h1><p class="subheading">A little progress every day adds up to big results.</p></div>
+          <button class="primary-btn" data-go="tasks">＋ Add a task</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon blue">✓</span></div><strong id="statDone">0</strong><small><span id="statTotal">0</span> tasks created</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Study sessions</span><span class="stat-icon purple">◷</span></div><strong id="statSessions">0</strong><small>Focus sessions completed</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Notes created</span><span class="stat-icon peach">▤</span></div><strong id="statNotes">0</strong><small>Your ideas, all in one place</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel tasks-panel">
+            <div class="panel-heading"><div><h2>Today's priorities</h2><p>Keep your next steps clear.</p></div><button class="text-btn" data-go="tasks">View all →</button></div>
+            <div id="dashboardTasks" class="dashboard-task-list"><div class="empty-state">You're all caught up. Add a task to get started ✨</div></div>
+          </article>
+          <article class="panel progress-panel">
+            <div class="panel-heading"><div><h2>Your progress</h2><p>Every completed task counts.</p></div><span class="mini-spark">✦</span></div>
+            <div class="progress-ring-wrap"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><small>completed</small></div></div></div>
+            <div class="progress-caption"><span>Task completion</span><b id="progressCount">0 of 0</b></div>
+            <div class="progress-track"><div id="progressBar"></div></div>
+          </article>
+        </div>
+        <article class="panel quick-panel"><div class="panel-heading"><div><h2>Quick access</h2><p>Jump back into your workflow.</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-go="planner"><span class="quick-icon q-blue">▦</span><b>Plan your week</b><small>Organise your study time</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="notes"><span class="quick-icon q-purple">▤</span><b>Write a note</b><small>Capture an important idea</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="focus"><span class="quick-icon q-peach">◷</span><b>Start focusing</b><small>Give one thing your attention</small><span class="quick-arrow">↗</span></button>
+          </div>
+        </article>
+        <footer>Made for focused minds. <span>StudyFlow © 2027</span></footer>
+      </section>
+
+      <section class="page" id="page-tasks">
+        <div class="page-heading"><div><div class="eyebrow">STAY ON TRACK</div><h1>My <span>tasks.</span></h1><p class="subheading">One clear next step at a time.</p></div></div>
+        <article class="panel">
+          <form id="taskForm" class="add-form"><input id="taskInput" maxlength="100" placeholder="What do you need to get done?" required><select id="taskSubject" aria-label="Subject"><option>General</option><option>Mathematics</option><option>Science</option><option>English</option><option>Social Studies</option><option>Computer Science</option><option>Other</option></select><button class="primary-btn" type="submit">＋ Add task</button></form>
+          <div class="filter-row"><div class="filter-tabs"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="active">To do</button><button class="filter" data-filter="done">Completed</button></div><span class="muted" id="taskCountLabel">0 tasks</span></div>
+          <div id="taskList" class="task-list"></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-planner">
+        <div class="page-heading"><div><div class="eyebrow">MAKE SPACE FOR LEARNING</div><h1>Study <span>planner.</span></h1><p class="subheading">Sketch out your week, one session at a time.</p></div></div>
+        <article class="panel"><form id="planForm" class="add-form planner-form"><input id="planSubject" placeholder="Subject or topic" maxlength="70" required><select id="planDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><input id="planTime" type="time" value="17:00" required><button class="primary-btn" type="submit">＋ Add session</button></form><div id="plannerList" class="planner-list"></div></article>
+      </section>
+
+      <section class="page" id="page-notes">
+        <div class="page-heading"><div><div class="eyebrow">SAVE YOUR THINKING</div><h1>My <span>notes.</span></h1><p class="subheading">Keep useful ideas somewhere you'll find them.</p></div></div>
+        <article class="panel"><form id="noteForm" class="note-form"><input id="noteTitle" maxlength="80" placeholder="Note title" required><textarea id="noteBody" rows="4" maxlength="3000" placeholder="Start writing your note..." required></textarea><button class="primary-btn" type="submit">Save note</button></form><div id="notesList" class="notes-grid"></div></article>
+      </section>
+
+      <section class="page" id="page-focus">
+        <div class="page-heading"><div><div class="eyebrow">ONE THING AT A TIME</div><h1>Focus <span>room.</span></h1><p class="subheading">Settle in, take a breath, and give your task some attention.</p></div></div>
+        <article class="panel focus-panel"><div class="focus-kicker">FOCUS TIMER</div><div class="timer" id="timerDisplay">25:00</div><p id="timerStatus">Ready when you are.</p><div class="timer-presets"><button class="preset active" data-minutes="25">25 min</button><button class="preset" data-minutes="15">15 min</button><button class="preset" data-minutes="5">5 min break</button></div><div class="timer-actions"><button class="primary-btn" id="timerStart">Start focus</button><button class="secondary-btn" id="timerReset">Reset</button></div><div class="focus-note">Tip: choose one small task and put distractions aside.</div></article>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
