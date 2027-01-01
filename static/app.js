@@ -1,223 +1,294 @@
 
-// STUDYFLOW - MAIN JAVASCRIPT
-
 document.addEventListener("DOMContentLoaded", () => {
-  const get = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   // STORAGE
   let tasks = JSON.parse(localStorage.getItem("sf_tasks") || "[]");
   let notes = JSON.parse(localStorage.getItem("sf_notes") || "[]");
+  let plans = JSON.parse(localStorage.getItem("sf_plans") || "[]");
 
-  function saveTasks() {
+  const save = () => {
     localStorage.setItem("sf_tasks", JSON.stringify(tasks));
-  }
-
-  function saveNotes() {
     localStorage.setItem("sf_notes", JSON.stringify(notes));
-  }
+    localStorage.setItem("sf_plans", JSON.stringify(plans));
+  };
 
   // NAVIGATION
-  document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-      const page = button.dataset.page;
-
-      document.querySelectorAll(".page").forEach(p => {
-        p.classList.remove("active");
-      });
-
-      const target = get(page);
-      if (target) target.classList.add("active");
-
-      document.querySelectorAll("[data-page]").forEach(b => {
-        b.classList.remove("active");
-      });
-
-      button.classList.add("active");
+  function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active", "active-page");
     });
+
+    const target = $("page-" + name);
+    if (target) target.classList.add("active", "active-page");
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.classList.toggle("active", button.dataset.page === name);
+    });
+
+    const labels = {
+      dashboard: "Overview",
+      tasks: "My tasks",
+      planner: "Study planner",
+      notes: "My notes",
+      focus: "Focus room"
+    };
+
+    $("crumb").textContent = labels[name] || "Overview";
+  }
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
   });
 
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.go));
+  });
+
+  // DATE
+  $("todayDate").textContent = new Date().toLocaleDateString(
+    "en-IN", { day: "numeric", month: "short", year: "numeric" }
+  );
+
   // TASKS
+  let filter = "all";
+
   function renderTasks() {
-    const list = get("taskList");
-    if (!list) return;
+    const list = $("taskList");
+    const dashboard = $("dashboardTasks");
 
     list.innerHTML = "";
+    dashboard.innerHTML = "";
 
-    tasks.forEach((task, index) => {
+    const visible = tasks.filter(task =>
+      filter === "all" ||
+      (filter === "active" && !task.done) ||
+      (filter === "done" && task.done)
+    );
+
+    visible.forEach(task => {
       const item = document.createElement("div");
       item.className = "task-item";
 
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = task.done;
-
-      checkbox.addEventListener("change", () => {
-        tasks[index].done = checkbox.checked;
-        saveTasks();
-        renderTasks();
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = task.done;
+      check.addEventListener("change", () => {
+        task.done = check.checked;
+        save();
+        refresh();
       });
 
-      const label = document.createElement("span");
-      label.textContent = task.name;
-      if (task.done) label.style.textDecoration = "line-through";
+      const text = document.createElement("span");
+      text.textContent = task.name + " · " + task.subject;
+      if (task.done) text.style.textDecoration = "line-through";
 
       const remove = document.createElement("button");
       remove.textContent = "Delete";
       remove.addEventListener("click", () => {
-        tasks.splice(index, 1);
-        saveTasks();
-        renderTasks();
+        tasks = tasks.filter(t => t !== task);
+        save();
+        refresh();
       });
 
-      item.append(checkbox, label, remove);
+      item.append(check, text, remove);
       list.appendChild(item);
     });
 
-    const count = get("taskCount");
-    if (count) {
-      count.textContent = tasks.filter(t => t.done).length +
-        " / " + tasks.length;
+    tasks.filter(t => !t.done).slice(0, 4).forEach(task => {
+      const item = document.createElement("div");
+      item.className = "task-item";
+      item.textContent = "○ " + task.name;
+      dashboard.appendChild(item);
+    });
+
+    if (!dashboard.children.length) {
+      dashboard.textContent = "You're all caught up. Add a task to get started ✨";
     }
+
+    $("taskCountLabel").textContent = tasks.length + " tasks";
+    $("taskNavCount").textContent = tasks.filter(t => !t.done).length;
+    $("statDone").textContent = tasks.filter(t => t.done).length;
+    $("statTotal").textContent = tasks.length;
   }
 
-  const addTask = get("addTask");
-  if (addTask) {
-    addTask.addEventListener("click", () => {
-      const input = get("taskInput");
-      if (!input || !input.value.trim()) return;
+  $("taskForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-      tasks.push({
-        name: input.value.trim(),
-        done: false
-      });
+    const name = $("taskInput").value.trim();
+    if (!name) return;
 
-      input.value = "";
-      saveTasks();
+    tasks.push({
+      name,
+      subject: $("taskSubject").value,
+      done: false
+    });
+
+    $("taskInput").value = "";
+    save();
+    refresh();
+  });
+
+  document.querySelectorAll("[data-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      filter = button.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(b =>
+        b.classList.toggle("active", b === button)
+      );
       renderTasks();
     });
-  }
+  });
 
   // NOTES
   function renderNotes() {
-    const list = get("notesList");
-    if (!list) return;
-
+    const list = $("notesList");
     list.innerHTML = "";
 
-    notes.forEach((note, index) => {
-      const card = document.createElement("div");
+    notes.forEach(note => {
+      const card = document.createElement("article");
       card.className = "note-card";
 
-      const heading = document.createElement("h3");
-      heading.textContent = note.title;
+      const title = document.createElement("h3");
+      title.textContent = note.title;
 
-      const content = document.createElement("p");
-      content.textContent = note.content;
+      const body = document.createElement("p");
+      body.textContent = note.content;
 
       const remove = document.createElement("button");
       remove.textContent = "Delete";
       remove.addEventListener("click", () => {
-        notes.splice(index, 1);
-        saveNotes();
-        renderNotes();
+        notes = notes.filter(n => n !== note);
+        save();
+        refresh();
       });
 
-      card.append(heading, content, remove);
+      card.append(title, body, remove);
       list.appendChild(card);
     });
+
+    $("statNotes").textContent = notes.length;
   }
 
-  const addNote = get("addNote");
-  if (addNote) {
-    addNote.addEventListener("click", () => {
-      const title = get("noteTitle");
-      const content = get("noteContent");
+  $("noteForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-      if (!title?.value.trim() || !content?.value.trim()) return;
+    const title = $("noteTitle").value.trim();
+    const content = $("noteBody").value.trim();
 
-      notes.push({
-        title: title.value.trim(),
-        content: content.value.trim()
+    if (!title || !content) return;
+
+    notes.push({ title, content });
+    $("noteForm").reset();
+    save();
+    refresh();
+  });
+
+  // STUDY PLANNER
+  function renderPlans() {
+    const list = $("plannerList");
+    list.innerHTML = "";
+
+    plans.forEach(plan => {
+      const item = document.createElement("div");
+      item.className = "planner-item";
+      item.textContent = plan.day + " · " + plan.time + " · " + plan.subject;
+
+      const remove = document.createElement("button");
+      remove.textContent = "Delete";
+      remove.addEventListener("click", () => {
+        plans = plans.filter(p => p !== plan);
+        save();
+        refresh();
       });
 
-      title.value = "";
-      content.value = "";
-
-      saveNotes();
-      renderNotes();
+      item.appendChild(remove);
+      list.appendChild(item);
     });
   }
+
+  $("planForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    plans.push({
+      subject: $("planSubject").value.trim(),
+      day: $("planDay").value,
+      time: $("planTime").value
+    });
+
+    $("planForm").reset();
+    save();
+    refresh();
+  });
 
   // FOCUS TIMER
   let remaining = 25 * 60;
   let timer = null;
 
   function updateTimer() {
-    const display = get("timerDisplay");
-    if (!display) return;
-
-    const minutes = Math.floor(remaining / 60);
-    const seconds = remaining % 60;
-
-    display.textContent =
-      String(minutes).padStart(2, "0") + ":" +
-      String(seconds).padStart(2, "0");
+    $("timerDisplay").textContent =
+      String(Math.floor(remaining / 60)).padStart(2, "0") +
+      ":" + String(remaining % 60).padStart(2, "0");
   }
 
-  const startTimer = get("startTimer");
-  const pauseTimer = get("pauseTimer");
-  const resetTimer = get("resetTimer");
-
-  if (startTimer) {
-    startTimer.addEventListener("click", () => {
-      if (timer !== null) return;
-
-      timer = setInterval(() => {
-        if (remaining > 0) {
-          remaining--;
-          updateTimer();
-        } else {
-          clearInterval(timer);
-          timer = null;
-          alert("Focus session completed! Great work!");
-        }
-      }, 1000);
-    });
-  }
-
-  if (pauseTimer) {
-    pauseTimer.addEventListener("click", () => {
+  document.querySelectorAll("[data-minutes]").forEach(button => {
+    button.addEventListener("click", () => {
       clearInterval(timer);
       timer = null;
-    });
-  }
-
-  if (resetTimer) {
-    resetTimer.addEventListener("click", () => {
-      clearInterval(timer);
-      timer = null;
-      remaining = 25 * 60;
+      remaining = Number(button.dataset.minutes) * 60;
       updateTimer();
+
+      document.querySelectorAll("[data-minutes]").forEach(b =>
+        b.classList.toggle("active", b === button)
+      );
     });
-  }
+  });
+
+  $("timerStart").addEventListener("click", () => {
+    if (timer !== null) return;
+
+    $("timerStatus").textContent = "Focus session in progress.";
+
+    timer = setInterval(() => {
+      if (remaining > 0) {
+        remaining--;
+        updateTimer();
+      } else {
+        clearInterval(timer);
+        timer = null;
+        $("timerStatus").textContent = "Session complete! Great work!";
+        alert("Focus session completed!");
+      }
+    }, 1000);
+  });
+
+  $("timerReset").addEventListener("click", () => {
+    clearInterval(timer);
+    timer = null;
+    remaining = 25 * 60;
+    updateTimer();
+    $("timerStatus").textContent = "Ready when you are.";
+  });
 
   // PROGRESS
   function updateProgress() {
     const completed = tasks.filter(t => t.done).length;
     const total = tasks.length;
+    const percent = total ? Math.round(completed / total * 100) : 0;
 
-    const progress = get("progressText");
-    if (progress) {
-      progress.textContent = total
-        ? Math.round(completed / total * 100) + "%"
-        : "0%";
-    }
+    $("progressPercent").textContent = percent + "%";
+    $("progressCount").textContent = completed + " of " + total;
+    $("progressBar").style.width = percent + "%";
+    $("progressRing").style.background =
+      `conic-gradient(#6558e8 ${percent}%, #e9eaf2 ${percent}%)`;
   }
 
-  // INITIALIZE
-  renderTasks();
-  renderNotes();
-  updateTimer();
-  updateProgress();
-});
+  function refresh() {
+    renderTasks();
+    renderNotes();
+    renderPlans();
+    updateProgress();
+  }
 
+  refresh();
+  updateTimer();
+});
