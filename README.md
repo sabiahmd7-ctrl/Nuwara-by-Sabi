@@ -1,31 +1,24 @@
-# StudyFlow
+# NUWARA by Sabi 🚀
 
-A clean, premium student workspace for planning study sessions and keeping track of everyday schoolwork.
+A modern student productivity platform designed to make studying smarter and more organised.
 
-## Features
-- Dashboard with daily overview
-- Task manager with completion tracking
-- Weekly study planner
-- Notes workspace
-- Focus timer
-- Progress overview
-- Local browser storage (your data stays in this browser)
+## ✨ Features
 
-## Run locally
-```bash
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-Then open http://127.0.0.1:8000
+- 📊 Personal Dashboard
+- ✅ Task Manager
+- 📅 Study Planner
+- 📝 Smart Notes
+- ⏱️ Focus Timer
+- 📈 Progress Tracker
 
-## Deploy
-This is a FastAPI app. Deploy it on a Python-capable host such as Render using:
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+## 🛠️ Built With
 
+- HTML
+- CSS
+- JavaScript
+- Python
+- FastAPI
 
-## Search appearance setup
-- A StudyFlow favicon is included at `/static/favicon.svg`.
-- Basic page description and social sharing metadata are included.
-- After deployment, connect your own domain and add the final canonical URL and sitemap before submitting the site in Google Search Console.
-- Google chooses how search snippets appear; indexing and display are not guaranteed.
+## 🌟 Project
+
+**NUWARA by Sabi** — Plan smarter. Learn better. Achieve more.
