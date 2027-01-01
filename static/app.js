@@ -292,3 +292,13 @@ document.addEventListener("DOMContentLoaded", () => {
   refresh();
   updateTimer();
 });
+// MOBILE MENU
+$("mobileMenu").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
+});
+
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    $("sidebar").classList.remove("open");
+  });
+});
